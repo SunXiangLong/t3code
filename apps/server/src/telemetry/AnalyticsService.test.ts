@@ -427,3 +427,12 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     }),
   );
 });
+
+it.effect("disabled layer needs no network, storage or identity services", () =>
+  Effect.gen(function* () {
+    const analytics = yield* AnalyticsService.AnalyticsService;
+    assert.isFalse(yield* analytics.record("test.event"));
+    yield* analytics.recordOwners([{ source: "connect", ownerId: "test-owner" }], "server");
+    yield* analytics.flush;
+  }).pipe(Effect.provide(AnalyticsService.layerDisabled)),
+);

@@ -37,6 +37,13 @@ const encodeServerSettings = Schema.encodeSync(ServerSettings);
 const encodeServerSettingsPatch = Schema.encodeSync(ServerSettingsPatch);
 const decodeClaudeSettings = Schema.decodeUnknownSync(ClaudeSettings);
 
+it("defaults to Simplified Chinese without overriding an existing language", () => {
+  expect(decodeClientSettings({}).language).toBe("zh");
+  for (const language of ["system", "en", "ja"]) {
+    expect(decodeClientSettings({ language }).language).toBe(language);
+  }
+});
+
 describe("storage cleanup settings", () => {
   it("keeps cleanup disabled for existing installations", () => {
     expect(decodeServerSettings({}).worktreeCleanup).toBeNull();

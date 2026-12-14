@@ -3016,6 +3016,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
           role: "Viewer",
         },
       ],
+      // 本机安装包使用临时签名，不自动选择钥匙串里的开发或企业证书。
+      ...(!signed ? { identity: "-", hardenedRuntime: false } : {}),
       ...(signed ? { sign: path.join(repoRoot, "scripts/sign-macos.ts") } : {}),
       ...(macPasskeySigning
         ? {

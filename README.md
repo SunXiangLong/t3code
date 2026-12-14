@@ -1,10 +1,8 @@
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
-  </a>
-</p>
+# macOS 中文个人定制版
 
-<h1 align="center">T3 Code</h1>
+这是基于 [pingdotgg/t3code](https://github.com/pingdotgg/t3code) 的个人非官方分支，与 T3 Tools, Inc. 无隶属关系，未经其背书或维护。下方的下载链接指向官方版本。
+
+[中文定制说明、同步上游与本地打包](./MACOS-ZH.md)
 
 <p align="center">The open-source control plane for coding agents.</p>
 

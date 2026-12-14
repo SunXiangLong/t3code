@@ -5,7 +5,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import { desktopDownloadPage } from "@t3tools/shared/cliRelease";
-import type { DesktopUpdateChannel } from "@t3tools/contracts";
+import { DEFAULT_CLIENT_SETTINGS, type DesktopUpdateChannel } from "@t3tools/contracts";
 import * as Electron from "electron";
 import { msg } from "gt-i18n";
 
@@ -277,6 +277,20 @@ export const make = Effect.gen(function* () {
             accelerator: "CmdOrCtrl+,",
             click: settingsClick,
           },
+          // 仅在用户主动切换时修改系统登录项；调试版不注册 Electron 开发进程。
+          ...(environment.isPackaged
+            ? [
+                {
+                  label: "登录 Mac 时打开 T3 Code",
+                  type: "checkbox" as const,
+                  checked: Electron.app.getLoginItemSettings().openAtLogin,
+                  click: (item: Electron.MenuItem) => {
+                    Electron.app.setLoginItemSettings({ openAtLogin: item.checked });
+                    item.checked = Electron.app.getLoginItemSettings().openAtLogin;
+                  },
+                },
+              ]
+            : []),
           { type: "separator" },
           { role: "services", label: m(msg({ context: "macOS app menu item" })`Services`) },
           { type: "separator" },
@@ -477,11 +491,11 @@ export const make = Effect.gen(function* () {
   const applySavedLanguage = Effect.gen(function* () {
     if (Option.isNone(clientSettings)) return;
     const saved = yield* clientSettings.value.get.pipe(Effect.orElseSucceed(() => Option.none()));
-    if (Option.isSome(saved)) {
-      yield* applyLanguage(saved.value.language).pipe(
-        Effect.provideService(ElectronApp.ElectronApp, electronApp),
-      );
-    }
+    // 首次启动还没有设置文件，原生菜单应和工作台使用同一个默认语言。
+    const language = Option.getOrElse(saved, () => DEFAULT_CLIENT_SETTINGS).language;
+    yield* applyLanguage(language).pipe(
+      Effect.provideService(ElectronApp.ElectronApp, electronApp),
+    );
   });
 
   yield* frontend.onChange(() => runFork(configure));

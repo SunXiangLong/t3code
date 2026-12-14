@@ -11,6 +11,10 @@ import * as Electron from "electron";
 import { vi } from "vite-plus/test";
 
 vi.mock("electron", () => ({
+  app: {
+    getLoginItemSettings: vi.fn(() => ({ openAtLogin: false })),
+    setLoginItemSettings: vi.fn(),
+  },
   webContents: { getAllWebContents: vi.fn(() => []), getFocusedWebContents: vi.fn() },
 }));
 
@@ -253,6 +257,29 @@ const pressPasteAsText = (
 };
 
 describe("DesktopApplicationMenu", () => {
+  it.effect("changes the macOS login item only on an explicit click in a packaged app", () =>
+    Effect.gen(function* () {
+      const template = yield* Deferred.make<readonly Electron.MenuItemConstructorOptions[]>();
+      yield* configureMenu(yield* Deferred.make<string>(), template, {
+        platform: "darwin",
+        isPackaged: true,
+      });
+      const menu = (yield* Deferred.await(template))[0];
+      if (!Array.isArray(menu?.submenu)) throw new Error("Expected the app menu");
+      const login = menu.submenu.find((item) => item.label === "登录 Mac 时打开 T3 Code");
+      if (!login?.click) throw new Error("Expected a login item");
+      assert.isFalse(login.checked);
+      assert.equal(vi.mocked(Electron.app.setLoginItemSettings).mock.calls.length, 0);
+      const clicked = { checked: true } as Electron.MenuItem;
+      login.click(clicked, undefined, {} as KeyboardEvent);
+      assert.deepEqual(vi.mocked(Electron.app.setLoginItemSettings).mock.calls, [
+        [{ openAtLogin: true }],
+      ]);
+      // 系统未批准时，复选框按系统回读的状态恢复。
+      assert.isFalse(clicked.checked);
+    }),
+  );
+
   it.effect.each(["linux"] as const)(
     "leaves the %s accelerator to Chromium instead of injecting a paste",
     (platform) =>

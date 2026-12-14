@@ -1,0 +1,390 @@
+#mac-workspace-wallpaper {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+  isolation: isolate;
+  background: #090c13;
+}
+
+html[data-mac-workspace-wallpaper] #mac-workspace-wallpaper {
+  display: block;
+}
+
+/* 两张眨眼帧共用右侧取景框，窄窗优先保留眼睛和脸颊。 */
+.mac-workspace-wallpaper-frame {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(100%, 240vh);
+  height: min(100%, 150vw);
+  margin-block: auto;
+  overflow: hidden;
+  /* 与 Antigravity 已验收的背景一致，叠在深色底上保留插画高光。 */
+  opacity: var(--mac-wallpaper-opacity, 0.56);
+  mix-blend-mode: screen;
+}
+
+.mac-workspace-wallpaper-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right 47%;
+}
+
+.mac-workspace-wallpaper-frame img:last-child {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #mac-workspace-wallpaper:not(.is-paused) .mac-workspace-wallpaper-frame img:last-child {
+    animation: mac-workspace-blink 9s 2s infinite;
+  }
+}
+
+@keyframes mac-workspace-blink {
+  0%,
+  5%,
+  93%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+  1%,
+  2%,
+  94%,
+  95% {
+    opacity: 1;
+  }
+}
+
+@media (max-aspect-ratio: 2/3) {
+  .mac-workspace-wallpaper-frame {
+    mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent);
+  }
+}
+
+@media (min-aspect-ratio: 12/5) {
+  .mac-workspace-wallpaper-frame {
+    mask-image: linear-gradient(90deg, transparent, #000 20%);
+  }
+}
+
+html[data-mac-workspace-wallpaper] #root {
+  position: relative;
+}
+
+/* 只给工作台画布让出背景，设置页和弹层继续用 T3 原有的表面颜色。 */
+html[data-mac-workspace-wallpaper]
+  [data-slot="sidebar-inset"]:has(> .bg-background, [data-chat-column]),
+html[data-mac-workspace-wallpaper] [data-slot="sidebar-inset"] > .bg-background,
+html[data-mac-workspace-wallpaper] .bg-background:has(> [data-chat-column]),
+html[data-mac-workspace-wallpaper] [data-chat-column] [data-workspace-area="conversation"],
+html[data-mac-workspace-wallpaper] [data-chat-column] [data-timeline-loading] {
+  background-color: transparent;
+}
+
+/* 背景开启时给聊天和侧栏用深色表面。关闭后沿用用户选择的 T3 主题。 */
+html[data-mac-workspace-wallpaper] [data-slot="sidebar-inset"]:has([data-chat-column]),
+html[data-mac-workspace-wallpaper]:has([data-chat-column]) [data-app-sidebar] {
+  color-scheme: dark;
+  --background: #090c13;
+  --foreground: #f1f3fb;
+  --card: #181e2b;
+  --popover: #181e2b;
+  --message-surface: #1d2433;
+  --secondary: #1c2331;
+  --muted: #191f2d;
+  --accent: #222a3b;
+  --sidebar: #111724;
+  --sidebar-control-surface: #222a3b;
+  --sidebar-row-hover: rgb(255 255 255 / 8%);
+  --sidebar-row-active: rgb(149 178 240 / 15%);
+  --sidebar-row-selected: var(--sidebar-row-active);
+  --contrast-foreground: var(--foreground);
+  --contrast-card-foreground: var(--foreground);
+  --contrast-popover-foreground: var(--foreground);
+  --contrast-secondary-foreground: var(--foreground);
+  --contrast-accent-foreground: var(--foreground);
+  --contrast-message-foreground: var(--foreground);
+  --contrast-sidebar-foreground: var(--foreground);
+  --contrast-muted-foreground: #bfc6d6;
+  --contrast-placeholder: var(--contrast-muted-foreground);
+  --contrast-secondary-label: var(--contrast-muted-foreground);
+  --contrast-icon-muted: var(--contrast-muted-foreground);
+  --contrast-sidebar-muted-foreground: var(--contrast-muted-foreground);
+  --contrast-border: rgb(215 228 255 / 13%);
+  --contrast-input: var(--contrast-border);
+  --contrast-sidebar-border: var(--contrast-border);
+  color: var(--foreground);
+}
+
+/* 自定义主题异步加载标题栏样式。沿用它的色值入口，白底不会盖住工作台背景。 */
+html[data-mac-workspace-wallpaper]:has([data-chat-header])
+  :is(
+    [data-chat-header],
+    [data-workspace-titlebar-controls],
+    [data-panel-layout-controls],
+    [data-sidebar-control]
+  ) {
+  --toolbar-background: rgb(31 39 58 / 29%);
+  --toolbar-control: transparent;
+  --toolbar-control-hover: rgb(255 255 255 / 10%);
+  --contrast-toolbar-foreground: #dbe4f2;
+  --contrast-toolbar-control-foreground: var(--contrast-toolbar-foreground);
+  --contrast-toolbar-border: rgb(215 228 255 / 13%);
+}
+
+html[data-mac-workspace-wallpaper] [data-chat-header] {
+  background-color: var(--toolbar-background);
+  color: var(--contrast-toolbar-foreground);
+}
+
+html[data-mac-workspace-wallpaper]:has([data-chat-header])
+  [data-sidebar-control]
+  [data-sidebar="trigger"] {
+  --control-icon-color: var(--contrast-toolbar-foreground);
+  color: var(--contrast-toolbar-foreground);
+}
+
+html[data-mac-workspace-wallpaper] [data-chat-column] [data-slot="composer-shell"] {
+  --chat-composer-glass-surface: #171d2e;
+  --chat-composer-outline: rgb(215 228 255 / 10%);
+  --glass-opacity: 24%;
+  --glass-blur: 2px;
+}
+
+#mac-workspace-wallpaper-switch {
+  position: fixed;
+  top: 59px;
+  right: 14px;
+  z-index: 22;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.18s ease,
+    border-color 0.2s ease;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+  color: var(--foreground);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+html[data-mac-workspace-wallpaper] #mac-workspace-wallpaper-switch {
+  border-color: rgb(162 201 255 / 33%);
+  background: rgb(23 30 50 / 68%);
+  color: #d8eaff;
+}
+
+#mac-workspace-wallpaper-switch:hover,
+#mac-workspace-wallpaper-switch:focus-visible {
+  background: var(--background);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* 同一张图延伸到侧栏和标题栏下方。弹窗与编辑器仍保留原来的底色。 */
+html[data-mac-workspace-wallpaper]:has([data-chat-column])
+  :is(
+    [data-slot="sidebar-wrapper"],
+    [data-slot="sidebar-container"],
+    [data-slot="sidebar-inset"],
+    [data-chat-column],
+    [data-app-sidebar]
+  ) {
+  background-color: transparent;
+}
+html[data-mac-workspace-wallpaper]:has([data-chat-column]) [data-slot="sidebar-inner"] {
+  background-color: rgb(10 17 33 / 42%);
+}
+#mac-workspace-wallpaper-switch:hover {
+  transform: translateY(-1px);
+  border-color: #90b9ec;
+}
+#mac-wallpaper-options {
+  color-scheme: dark;
+  position: fixed;
+  inset: 101px 14px auto auto;
+  width: min(252px, calc(100vw - 28px));
+  max-height: calc(100vh - 118px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 17px 18px;
+  border: 1px solid rgb(188 212 255 / 24%);
+  border-radius: 17px;
+  color: #eef5ff;
+  background: linear-gradient(140deg, rgb(31 43 69 / 93%), rgb(13 20 37 / 95%));
+  box-shadow:
+    0 14px 50px rgb(1 6 20 / 38%),
+    inset 0 1px 0 rgb(255 255 255 / 7%);
+  backdrop-filter: blur(28px);
+  font:
+    13px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  -webkit-app-region: no-drag;
+}
+#mac-wallpaper-options strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 10px;
+}
+#mac-wallpaper-options label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 33px;
+}
+#mac-wallpaper-options output {
+  font-variant-numeric: tabular-nums;
+  color: #aec9f4;
+}
+#mac-wallpaper-options input {
+  accent-color: #a2cdff;
+  cursor: pointer;
+}
+#mac-wallpaper-options input[type="checkbox"] {
+  appearance: none;
+  width: 32px;
+  height: 19px;
+  border-radius: 12px;
+  background: #495569;
+  padding: 3px;
+  box-sizing: border-box;
+}
+#mac-wallpaper-options input[type="checkbox"]::after {
+  content: "";
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.16s ease;
+}
+#mac-wallpaper-options input[type="checkbox"]:checked {
+  background: #618ddb;
+}
+#mac-wallpaper-options input[type="checkbox"]:checked::after {
+  transform: translateX(13px);
+}
+#mac-wallpaper-options input[type="range"] {
+  width: 100%;
+  margin: 1px 0 13px;
+}
+#mac-wallpaper-options button {
+  width: 100%;
+  padding: 7px;
+  border-radius: 9px;
+  border: 1px solid #b6d4ff33;
+  background: #92b8ff20;
+  color: #d0e5ff;
+}
+#mac-wallpaper-options button:hover {
+  background: #92b8ff38;
+}
+#mac-wallpaper-options :disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+/* 开屏完全独立于页面加载；动画不拦截按键或点击。 */
+#mac-wallpaper-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  background: #070c17;
+  color: #f3f8ff;
+  pointer-events: none;
+  animation: mac-opening-exit 2.25s both;
+  overflow: hidden;
+}
+#mac-wallpaper-opening .mac-workspace-wallpaper-frame {
+  opacity: 0.83;
+  animation: mac-opening-camera 2.25s cubic-bezier(0.2, 0.65, 0.35, 1) both;
+  transform-origin: 78% 48%;
+}
+#mac-wallpaper-opening img:last-child {
+  animation: mac-opening-eye 1.15s ease-in-out both;
+}
+#mac-wallpaper-opening > div:last-child {
+  position: absolute;
+  top: 49%;
+  left: 11%;
+  font:
+    540 clamp(28px, 4.6vw, 60px)/1.1 -apple-system,
+    sans-serif;
+  letter-spacing: -0.04em;
+  text-shadow: 0 2px 24px #07132c;
+  animation: mac-opening-title 0.9s 0.16s both;
+}
+#mac-wallpaper-opening > div:last-child::after {
+  content: "";
+  display: block;
+  width: 48%;
+  height: 2px;
+  margin-top: 14px;
+  background: linear-gradient(90deg, #b0f5ff, #6eabff, transparent);
+  box-shadow: 0 1px 13px #69adff80;
+  transform-origin: left;
+  animation: mac-opening-line 1.4s 0.25s both;
+}
+@keyframes mac-opening-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes mac-opening-exit {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes mac-opening-camera {
+  from {
+    transform: scale(1.055);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes mac-opening-eye {
+  0%,
+  46% {
+    opacity: 1;
+  }
+  82%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes mac-opening-title {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mac-wallpaper-opening {
+    display: none;
+  }
+  #mac-wallpaper-options input[type="checkbox"]::after {
+    transition: none;
+  }
+}

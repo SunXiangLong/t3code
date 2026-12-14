@@ -54,12 +54,14 @@ export interface ClientOwnerParams {
  * are connecting, so it can count the environment as theirs.
  */
 export const readClientOwnerParams = Effect.gen(function* () {
+  // 客户端未提供统计设备标识时，也不为统计读取账号或在连接地址附加用户哈希。
+  const device = yield* (yield* ClientCapabilities.AnalyticsDevice).id;
+  if (Option.isNone(device)) return {} satisfies ClientOwnerParams;
   const session = yield* Effect.serviceOption(ClientCapabilities.CloudSession);
   const account = Option.isSome(session) ? yield* session.value.identity : Option.none();
-  const device = yield* (yield* ClientCapabilities.AnalyticsDevice).id;
   return {
     ...(Option.isSome(account) ? { connect: hashTelemetryId(account.value.accountId) } : {}),
-    ...(Option.isSome(device) ? { device: hashTelemetryId(device.value) } : {}),
+    device: hashTelemetryId(device.value),
   } satisfies ClientOwnerParams;
 });
 
